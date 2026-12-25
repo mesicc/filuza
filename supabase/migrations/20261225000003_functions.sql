@@ -392,3 +392,19 @@ grant execute on function
   public.category_totals(date, date, public.tx_type),
   public.category_usage()
 to authenticated;
+
+-- Pomoćne funkcije za datume: samo za prijavljene (pozivaju ih okidači i
+-- process_due_recurring u ime korisnika); neprijavljeni ih ne mogu zvati preko API-ja.
+revoke execute on function
+  public.month_day(int, int, int),
+  public.recurring_first_on_or_after(date, int),
+  public.recurring_after(date, int),
+  public.recurring_schedule(),
+  public.set_updated_at()
+from public, anon;
+
+grant execute on function
+  public.month_day(int, int, int),
+  public.recurring_first_on_or_after(date, int),
+  public.recurring_after(date, int)
+to authenticated;

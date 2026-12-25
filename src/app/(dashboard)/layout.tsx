@@ -26,11 +26,14 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 
   // Dospjele ponavljajuće stavke se evidentiraju pri otvaranju aplikacije –
   // bez cron servisa; jedinstveni indeks u bazi sprječava duplikate.
+  // Sve tri stvari idu paralelno (jedan mrežni krug do baze umjesto tri).
   const supabase = await createClient();
-  const { error } = await supabase.rpc("process_due_recurring", { p_today: todayISO() });
+  const [{ error }, ctx, categories] = await Promise.all([
+    supabase.rpc("process_due_recurring", { p_today: todayISO() }),
+    getAppContext(),
+    listCategories(),
+  ]);
   if (error) console.error("[filuza] process_due_recurring", error);
-
-  const [ctx, categories] = await Promise.all([getAppContext(), listCategories()]);
 
   return (
     <I18nProvider locale={ctx.locale} currency={ctx.currency}>

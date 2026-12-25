@@ -12,9 +12,18 @@ alter table public.transactions           enable row level security;
 alter table public.budgets                enable row level security;
 alter table public.recurring_transactions enable row level security;
 
--- Neprijavljeni (anon) ne dobijaju ni SELECT na korisničke tabele.
+-- Neprijavljeni (anon) ne dobijaju ni SELECT na korisničke tabele, a
+-- prijavljenima se oduzimaju i automatske dozvole (npr. TRUNCATE, koji zaobilazi RLS).
 revoke all on public.profiles, public.user_settings, public.categories,
-  public.transactions, public.budgets, public.recurring_transactions from anon;
+  public.transactions, public.budgets, public.recurring_transactions from anon, authenticated;
+
+-- Prijavljeni (authenticated) dobijaju samo potrebne dozvole – eksplicitno, pa
+-- migracija radi i kad je u Supabaseu isključeno „Grant API access to new
+-- tables automatically“. Koje redove vide i dalje određuje RLS ispod.
+grant usage on schema public to authenticated;
+grant select, update on public.profiles, public.user_settings to authenticated;
+grant select, insert, update, delete on public.categories, public.transactions,
+  public.budgets, public.recurring_transactions to authenticated;
 
 -- ─── profiles: red kreira okidač pri registraciji; korisnik ga čita i mijenja ───
 create policy "profiles: vlasnik čita"

@@ -6,13 +6,28 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 import type { CurrencyCode, Locale, ThemeMode } from "@/types/database";
 
-/** Prijavljeni korisnik (provjeren na Supabase Auth serveru), jednom po zahtjevu. */
-export const getUser = cache(async () => {
+export interface SessionUser {
+  id: string;
+  email: string;
+  user_metadata: Record<string, unknown>;
+}
+
+/**
+ * Prijavljeni korisnik, jednom po zahtjevu. `getClaims()` provjerava potpis JWT-a
+ * lokalno (javnim ključem projekta, keširanim), pa nema mrežnog poziva na svakoj
+ * stranici; ako projekat koristi stari simetrični ključ, sam pita Auth server.
+ */
+export const getUser = cache(async (): Promise<SessionUser | null> => {
   if (!isSupabaseConfigured()) return null;
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.getUser();
-  if (error) return null;
-  return data.user;
+  const { data, error } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (error || !claims?.sub) return null;
+  return {
+    id: claims.sub,
+    email: typeof claims.email === "string" ? claims.email : "",
+    user_metadata: (claims.user_metadata as Record<string, unknown> | undefined) ?? {},
+  };
 });
 
 export interface AppContext {
@@ -38,7 +53,7 @@ export const getAppContext = cache(async (): Promise<AppContext> => {
   ]);
   return {
     userId: user.id,
-    email: user.email ?? "",
+    email: user.email,
     fullName: profile?.full_name ?? (user.user_metadata?.full_name as string | undefined) ?? "",
     currency: settings?.currency ?? "BAM",
     locale: settings?.locale ?? "bs",

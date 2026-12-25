@@ -1,0 +1,59 @@
+import type { ReactNode } from "react";
+import { Card } from "@/components/ui/primitives";
+import { Icon } from "@/lib/icons";
+import { cn } from "@/lib/utils/cn";
+import { pctS } from "@/lib/utils/format";
+
+interface Props {
+  label: string;
+  value: string;
+  icon: string;
+  tone?: "income" | "expense" | "neutral" | "brand";
+  hint?: ReactNode;
+  /** Promjena u % prema prethodnom periodu. `goodWhen` određuje boju. */
+  delta?: number | null;
+  goodWhen?: "up" | "down";
+}
+
+const TONE = {
+  income: "bg-income-soft text-income-text",
+  expense: "bg-expense-soft text-expense-text",
+  neutral: "bg-soft text-accent",
+  brand: "bg-soft text-accent",
+};
+
+export function StatCard({ label, value, icon, tone = "neutral", hint, delta, goodWhen = "up" }: Props) {
+  const good = delta == null ? null : goodWhen === "up" ? delta >= 0 : delta <= 0;
+  return (
+    <Card className="flex flex-col gap-3 p-5! tb:p-5!">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-[13.5px] font-medium text-ink-2">{label}</p>
+        <span className={cn("grid size-9 place-items-center rounded-[10px]", TONE[tone])}>
+          <Icon name={icon} size={18} />
+        </span>
+      </div>
+      <p
+        className={cn(
+          "amount text-[24px] leading-8 tb:text-[26px]",
+          tone === "income" ? "text-income-text" : tone === "expense" ? "text-expense-text" : "text-ink",
+        )}
+      >
+        {value}
+      </p>
+      <div className="flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-ink-2">
+        {delta != null && (
+          <span
+            className={cn(
+              "inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 font-semibold tnum",
+              good ? "bg-income-soft text-income-strong" : "bg-expense-soft text-expense-strong",
+            )}
+          >
+            <Icon name={delta >= 0 ? "arrow-up" : "arrow-down"} size={12} strokeWidth={2.4} />
+            {pctS(Math.abs(delta))}
+          </span>
+        )}
+        {hint}
+      </div>
+    </Card>
+  );
+}

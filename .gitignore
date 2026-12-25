@@ -5,3 +5,15 @@ dist
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store
+
+# Environment varijable – stvarni ključevi se nikad ne commituju
+.env
+.env*.local
+.env.development
+.env.production
+!.env.example
+
+# Vercel i Supabase lokalni fajlovi
+.vercel
+supabase/.temp
+supabase/.branches

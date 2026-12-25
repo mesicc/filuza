@@ -1,6 +1,6 @@
 {
   "name": "filuza",
-  "description": "Filuza – praćenje ličnih finansija u KM. Čuvaj svaku paru.",
+  "description": "Filuza – praćenje ličnih prihoda i rashoda (Next.js + Supabase).",
   "private": true,
   "version": "2.0.0",
   "scripts": {
@@ -8,16 +8,22 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test:db": "node supabase/tests/db.test.mjs supabase/migrations"
   },
   "dependencies": {
-    "@phosphor-icons/react": "^2.1.10",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
+    "lucide-react": "^1.96.0",
     "next": "^15.5.29",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "zustand": "^5.1.0"
+    "recharts": "^3.11.3",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@eslint/eslintrc": "^3.3.7",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.6",

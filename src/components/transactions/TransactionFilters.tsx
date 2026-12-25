@@ -1,0 +1,112 @@
+"use client";
+
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { Button } from "@/components/ui/Button";
+import { Select, TextField } from "@/components/ui/Field";
+import { Segmented } from "@/components/ui/Segmented";
+import type { TxFilters } from "@/lib/data/transactions";
+import { useT } from "@/lib/i18n/I18nProvider";
+import { Icon } from "@/lib/icons";
+import { cn } from "@/lib/utils/cn";
+import type { Category } from "@/types/database";
+
+/** Filteri su u URL-u: server filtrira, a link se može sačuvati ili podijeliti. */
+export function TransactionFilters({ filters, categories }: { filters: TxFilters; categories: Category[] }) {
+  const t = useT();
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const [pending, start] = useTransition();
+  const [q, setQ] = useState(filters.q);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function push(patch: Record<string, string>) {
+    const sp = new URLSearchParams(params.toString());
+    for (const [k, v] of Object.entries(patch)) {
+      if (v) sp.set(k, v);
+      else sp.delete(k);
+    }
+    sp.delete("page");
+    start(() => router.replace(`${pathname}${sp.size ? `?${sp}` : ""}`, { scroll: false }));
+  }
+
+  // Pretraga s kratkim odgađanjem dok korisnik kuca.
+  useEffect(() => {
+    if (q === filters.q) return;
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => push({ q: q.trim() }), 350);
+    return () => {
+      if (timer.current) clearTimeout(timer.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q]);
+
+  const cats = categories.filter((c) => filters.type === "all" || c.type === filters.type);
+  const active = Boolean(filters.q || filters.type !== "all" || filters.category || filters.from || filters.to || filters.sort !== "date_desc");
+
+  return (
+    <div className={cn("grid gap-3 transition-opacity", pending && "opacity-70")} aria-busy={pending}>
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
+        <Segmented
+          label={t.common.type}
+          value={filters.type}
+          onChange={(v) => push({ type: v === "all" ? "" : v, category: "" })}
+          options={[
+            { value: "all", label: t.common.all },
+            { value: "income", label: t.common.incomes },
+            { value: "expense", label: t.common.expenses },
+          ]}
+          className="self-start"
+        />
+        <TextField
+          label={t.transactions.search}
+          type="search"
+          placeholder={t.transactions.search}
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          icon={<Icon name="search" size={18} />}
+          wrapClassName="flex-1 [&_label]:sr-only [&>div:first-child]:hidden"
+        />
+      </div>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Select
+          label={t.common.category}
+          value={filters.category}
+          onChange={(e) => push({ category: e.target.value })}
+        >
+          <option value="">{t.transactions.allCategories}</option>
+          {cats.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+              {filters.type === "all" ? ` (${c.type === "income" ? t.common.income : t.common.expense})` : ""}
+            </option>
+          ))}
+        </Select>
+        <TextField label={t.common.from} type="date" value={filters.from} max={filters.to || undefined} onChange={(e) => push({ from: e.target.value })} />
+        <TextField label={t.common.to} type="date" value={filters.to} min={filters.from || undefined} onChange={(e) => push({ to: e.target.value })} />
+        <Select label="Sortiranje" value={filters.sort} onChange={(e) => push({ sort: e.target.value === "date_desc" ? "" : e.target.value })}>
+          <option value="date_desc">{t.transactions.sortNewest}</option>
+          <option value="date_asc">{t.transactions.sortOldest}</option>
+          <option value="amount_desc">{t.transactions.sortHighest}</option>
+          <option value="amount_asc">{t.transactions.sortLowest}</option>
+        </Select>
+      </div>
+      {active && (
+        <div>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setQ("");
+              start(() => router.replace(pathname, { scroll: false }));
+            }}
+          >
+            <Icon name="x" size={16} />
+            {t.transactions.clearFilters}
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}

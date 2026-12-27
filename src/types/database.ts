@@ -8,6 +8,8 @@ export type CurrencyCode = "BAM" | "EUR" | "RSD" | "HRK";
 export type ThemeMode = "light" | "dark" | "system";
 export type RecurringFrequency = "monthly";
 export type Locale = "bs" | "en";
+/** receivable = meni duguju, payable = ja dugujem. */
+export type DebtKind = "receivable" | "payable";
 
 type Timestamps = { created_at: string; updated_at: string };
 
@@ -21,9 +23,23 @@ export interface Database {
         Relationships: [];
       };
       user_settings: {
-        Row: { user_id: string; currency: CurrencyCode; locale: Locale; theme: ThemeMode } & Timestamps;
+        Row: {
+          user_id: string;
+          currency: CurrencyCode;
+          locale: Locale;
+          theme: ThemeMode;
+          /** Ručno upisano stanje i dan na koji vrijedi (oboje ili ništa). */
+          balance_anchor: number | null;
+          balance_anchor_on: string | null;
+        } & Timestamps;
         Insert: { user_id: string; currency?: CurrencyCode; locale?: Locale; theme?: ThemeMode };
-        Update: { currency?: CurrencyCode; locale?: Locale; theme?: ThemeMode };
+        Update: {
+          currency?: CurrencyCode;
+          locale?: Locale;
+          theme?: ThemeMode;
+          balance_anchor?: number | null;
+          balance_anchor_on?: string | null;
+        };
         Relationships: [];
       };
       categories: {
@@ -145,6 +161,39 @@ export interface Database {
           },
         ];
       };
+      debts: {
+        Row: {
+          id: string;
+          user_id: string;
+          kind: DebtKind;
+          person: string;
+          amount: number;
+          incurred_on: string;
+          due_on: string | null;
+          note: string | null;
+          settled_on: string | null;
+        } & Timestamps;
+        Insert: {
+          kind: DebtKind;
+          person: string;
+          amount: number;
+          incurred_on?: string;
+          due_on?: string | null;
+          note?: string | null;
+          settled_on?: string | null;
+          user_id?: string;
+        };
+        Update: {
+          kind?: DebtKind;
+          person?: string;
+          amount?: number;
+          incurred_on?: string;
+          due_on?: string | null;
+          note?: string | null;
+          settled_on?: string | null;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -186,6 +235,7 @@ export interface Database {
       currency_code: CurrencyCode;
       theme_mode: ThemeMode;
       recurring_frequency: RecurringFrequency;
+      debt_kind: DebtKind;
     };
     CompositeTypes: Record<string, never>;
   };
@@ -200,6 +250,7 @@ export type Category = Row<"categories">;
 export type Transaction = Row<"transactions">;
 export type Budget = Row<"budgets">;
 export type RecurringTransaction = Row<"recurring_transactions">;
+export type Debt = Row<"debts">;
 
 /** Transakcija s osnovnim podacima kategorije (za liste). */
 export type TransactionWithCategory = Transaction & {

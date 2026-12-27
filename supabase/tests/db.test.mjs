@@ -164,6 +164,47 @@ console.log("\nStatistika:");
   Number(sb.expense) === 0 ? ok("B u statistici ne vidi podatke korisnika A") : fail("B statistika " + sb.expense);
 }
 
+console.log("\nRučno stanje:");
+{
+  await db.exec(`reset role`);
+  const auto = Number((await as(A, `select public.balance_until(current_date) b`)).rows[0].b);
+  await as(A, `update public.user_settings set balance_anchor = 500, balance_anchor_on = current_date - 1`);
+  const day = Number((await as(A, `select coalesce(sum(case when type='income' then amount else -amount end),0) s
+    from public.transactions where occurred_on = current_date`)).rows[0].s);
+  const now = Number((await as(A, `select public.balance_until(current_date) b`)).rows[0].b);
+  const at = Number((await as(A, `select public.balance_until(current_date - 1) b`)).rows[0].b);
+  at === 500 && now === 500 + day ? ok(`stanje 500 jučer → danas ${now} (automatski bi bilo ${auto})`) : fail(JSON.stringify({ at, now, day }));
+  const back = Number((await as(A, `select public.balance_until('2000-01-01') b`)).rows[0].b);
+  const before = Number((await as(A, `select coalesce(sum(case when type='income' then amount else -amount end),0) s
+    from public.transactions where occurred_on > '2000-01-01' and occurred_on <= current_date - 1`)).rows[0].s);
+  Math.abs(back - (500 - before)) < 0.001 ? ok(`računa se i unazad (${back})`) : fail(`unazad ${back} vs ${500 - before}`);
+  await expectError("ručni iznos bez datuma", () => as(A, `update public.user_settings set balance_anchor_on = null`), "check");
+  const b = Number((await as(B, `select public.balance_until(current_date) b`)).rows[0].b);
+  b === 0 ? ok("ručno stanje korisnika A ne utiče na B") : fail("B stanje " + b);
+  await as(A, `update public.user_settings set balance_anchor = null, balance_anchor_on = null`);
+  const reset = Number((await as(A, `select public.balance_until(current_date) b`)).rows[0].b);
+  reset === auto ? ok("vraćeno na automatsko računanje") : fail(`reset ${reset} vs ${auto}`);
+}
+
+console.log("\nPotraživanja i dugovanja:");
+{
+  await as(A, `insert into public.debts (kind, person, amount) values ('receivable','Niho',150), ('payable','Banka',1000)`);
+  ok("A upisuje potraživanje i dugovanje (user_id iz sesije)");
+  const r = await as(B, `select count(*)::int c from public.debts`);
+  r.rows[0].c === 0 ? ok("B ne vidi tuđe dugove") : fail("B vidi " + r.rows[0].c);
+  const u = await as(B, `update public.debts set amount = 1 returning id`);
+  u.rows.length === 0 ? ok("B ne može izmijeniti tuđi dug") : fail("B izmijenio dug");
+  const d = await as(B, `delete from public.debts returning id`);
+  d.rows.length === 0 ? ok("B ne može obrisati tuđi dug") : fail("B obrisao dug");
+  await expectError("B upisuje dug na korisnika A", () =>
+    as(B, `insert into public.debts (user_id, kind, person, amount) values ($1,'payable','x',1)`, [A]), "row-level security");
+  await expectError("dug s iznosom 0", () => as(A, `insert into public.debts (kind, person, amount) values ('payable','x',0)`), "check");
+  await expectError("dug bez osobe", () => as(A, `insert into public.debts (kind, person, amount) values ('payable','  ',5)`), "check");
+  await expectError("anon čita dugove", () => as(null, `select * from public.debts`), "permission denied");
+  const s = await as(A, `update public.debts set settled_on = current_date where person='Niho' returning id`);
+  s.rows.length === 1 ? ok("A označava potraživanje kao vraćeno") : fail("settle");
+}
+
 console.log("\nDemo podaci:");
 {
   const n = (await as(B, `select public.seed_demo_data() n`)).rows[0].n;

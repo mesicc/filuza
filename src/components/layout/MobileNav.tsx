@@ -59,7 +59,7 @@ export function MobileNav({ name, email }: { name: string; email: string }) {
 
   return (
     <>
-      <div className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-bg/90 px-4 fz-blur tb:hidden">
+      <div className="sticky top-0 z-30 flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center gap-2 border-b border-border bg-bg/90 pt-[env(safe-area-inset-top)] pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] fz-blur tb:hidden">
         <Link href="/dashboard" className="mr-auto" aria-label="Filuza">
           <Logo size={30} textSize={21} />
         </Link>
@@ -70,7 +70,7 @@ export function MobileNav({ name, email }: { name: string; email: string }) {
 
       <nav
         aria-label={t.nav.mainNav}
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] fz-blur tb:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-surface/95 pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] fz-blur tb:hidden"
       >
         {tab("/dashboard")}
         {tab("/transactions")}

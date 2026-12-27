@@ -63,12 +63,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
     <PageHeader
       title={firstName ? `${t.dashboard.greeting}, ${vocative(firstName)}` : t.nav.dashboard}
       subtitle={t.dashboard.subtitle}
-      actions={
-        <>
-          <MonthPicker value={month} maxMonth={thisMonth} minYear={Math.min(FIRST_YEAR, Number(month.slice(0, 4)))} />
-          <AddTransactionButton className="hidden sm:inline-flex" />
-        </>
-      }
+      // Nova transakcija: „+“ u donjoj traci (mobitel) i dugme u gornjoj traci (tablet, desktop).
+      actions={<MonthPicker value={month} maxMonth={thisMonth} minYear={Math.min(FIRST_YEAR, Number(month.slice(0, 4)))} />}
     />
   );
 

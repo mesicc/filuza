@@ -355,6 +355,12 @@
     background: var(--color-bg);
     color: var(--color-placeholder);
   }
+  /* iPhone: Safari zumira stranicu kad polje ima font manji od 16px. */
+  @media (max-width: 47.49rem), (pointer: coarse) {
+    .fz-field {
+      font-size: 16px;
+    }
+  }
   textarea.fz-field {
     height: auto;
     min-height: 72px;

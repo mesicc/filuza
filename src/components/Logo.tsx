@@ -1,4 +1,3 @@
-import { useId } from "react";
 import { cn } from "@/lib/utils/cn";
 
 interface CoinProps {
@@ -10,7 +9,10 @@ interface CoinProps {
 
 /** Zlatni novčić s klicom (sekcija 2.5). */
 export function Coin({ size = 36, shine = false, className }: CoinProps) {
-  const id = useId();
+  // Id iz veličine (ne useId): isti na serveru i u pregledniku, pa nema greške pri
+  // hidrataciji. Različite veličine imaju različit id, jer gradijent iz skrivenog
+  // novčića (npr. sidebar na mobitelu) preglednik ne bi iscrtao.
+  const id = `fz-coin-${size}${shine ? "-s" : ""}`;
   return (
     <svg
       width={size}

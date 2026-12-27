@@ -15,6 +15,7 @@ import {
   MONTHS,
   addDays,
   daysBetween,
+  FIRST_YEAR,
   fmtDate,
   fmtMonth,
   fmtMonthShort,
@@ -98,7 +99,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: SP
           from={from}
           to={to}
           maxMonth={thisMonth}
-          years={Array.from({ length: Math.max(1, thisYear - 2019) }, (_, i) => thisYear - i)}
+          years={Array.from({ length: Math.max(1, thisYear - FIRST_YEAR + 1) }, (_, i) => thisYear - i)}
         />
       </Card>
 

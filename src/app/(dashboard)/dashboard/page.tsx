@@ -18,7 +18,7 @@ import { getDictionary } from "@/lib/i18n";
 import { Icon } from "@/lib/icons";
 import { getAppContext } from "@/lib/session";
 import { cn } from "@/lib/utils/cn";
-import { fmtMonth, fmtMonthShort, monthEnd, monthKey, monthStart, shiftMonth, todayISO } from "@/lib/utils/dates";
+import { FIRST_YEAR, fmtMonth, fmtMonthShort, monthEnd, monthKey, monthStart, shiftMonth, todayISO } from "@/lib/utils/dates";
 import { money, pctChange, pctS, vocative } from "@/lib/utils/format";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -59,7 +59,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
       subtitle={t.dashboard.subtitle}
       actions={
         <>
-          <MonthPicker value={month} maxMonth={thisMonth} minYear={Math.min(2020, Number(month.slice(0, 4)))} />
+          <MonthPicker value={month} maxMonth={thisMonth} minYear={Math.min(FIRST_YEAR, Number(month.slice(0, 4)))} />
           <AddTransactionButton className="hidden sm:inline-flex" />
         </>
       }

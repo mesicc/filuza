@@ -130,3 +130,6 @@ export function monthOptions(from: string, to: string): { value: string; label: 
   }
   return out;
 }
+
+/** Prva godina koja se nudi u izborima mjeseca/godine; nove godine se dodaju same. */
+export const FIRST_YEAR = 2025;

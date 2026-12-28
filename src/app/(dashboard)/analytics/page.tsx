@@ -109,7 +109,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: SP
         </Card>
       ) : (
         <>
-          <section aria-label="Pokazatelji" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <section aria-label="Pokazatelji" className="grid grid-cols-2 gap-3 tb:gap-4 xl:grid-cols-4">
             <StatCard label={t.common.incomes} value={money(summary.income, cur)} icon="arrow-down-left" tone="income" delta={pctChange(summary.income, prev.income)} />
             <StatCard
               label={t.common.expenses}

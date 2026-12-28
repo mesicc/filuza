@@ -30,7 +30,7 @@ export function BalanceEditor({
   const [open, setOpen] = useState(false);
   return (
     <>
-      <IconButton label={t.balance.edit} size={36} onClick={() => setOpen(true)}>
+      <IconButton label={t.balance.edit} size={36} onClick={() => setOpen(true)} className="size-8! tb:size-9!">
         <Icon name="pencil" size={16} />
       </IconButton>
       {open && <BalanceModal current={current} anchor={anchor} onClose={() => setOpen(false)} />}

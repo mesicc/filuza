@@ -27,25 +27,25 @@ const TONE = {
 export function StatCard({ label, value, icon, tone = "neutral", hint, delta, goodWhen = "up", action }: Props) {
   const good = delta == null ? null : goodWhen === "up" ? delta >= 0 : delta <= 0;
   return (
-    <Card className="flex flex-col gap-3 p-5! tb:p-5!">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-[13.5px] font-medium text-ink-2">{label}</p>
-        <div className="flex items-center gap-1">
+    <Card className="flex min-w-0 flex-col gap-2 p-4! tb:gap-3 tb:p-5!">
+      <div className="flex items-start justify-between gap-2 tb:items-center tb:gap-3">
+        <p className="min-w-0 text-[12.5px] leading-[18px] font-medium text-ink-2 tb:text-[13.5px]">{label}</p>
+        <div className="-mt-1 -mr-1 flex shrink-0 items-center gap-0.5 tb:m-0 tb:gap-1">
           {action}
-          <span className={cn("grid size-9 place-items-center rounded-[10px]", TONE[tone])}>
-            <Icon name={icon} size={18} />
+          <span className={cn("grid size-8 place-items-center rounded-[10px] tb:size-9", TONE[tone])}>
+            <Icon name={icon} size={16} />
           </span>
         </div>
       </div>
       <p
         className={cn(
-          "amount text-[24px] leading-8 tb:text-[26px]",
+          "amount truncate text-[19px] leading-7 tb:text-[26px] tb:leading-8",
           tone === "income" ? "text-income-text" : tone === "expense" ? "text-expense-text" : "text-ink",
         )}
       >
         {value}
       </p>
-      <div className="flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-ink-2">
+      <div className="flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1 text-[12px] leading-4 text-ink-2 tb:text-[12.5px]">
         {delta != null && (
           <span
             className={cn(

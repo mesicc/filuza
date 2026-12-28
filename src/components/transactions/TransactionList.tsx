@@ -16,7 +16,7 @@ import { useTxModal } from "./TxModalProvider";
 
 /**
  * Lista transakcija: tabela na desktopu, kartice na mobitelu.
- * Uređivanje otvara zajednički modal; brisanje traži potvrdu.
+ * Uređivanje otvara zajednički modal (na mobitelu dodirom na red); brisanje traži potvrdu.
  */
 export function TransactionList({ rows, compact }: { rows: TransactionWithCategory[]; compact?: boolean }) {
   const { t, currency } = useI18n();
@@ -55,21 +55,38 @@ export function TransactionList({ rows, compact }: { rows: TransactionWithCatego
       {/* Mobitel i kompaktni prikaz: kartice */}
       <ul className={cn("divide-y divide-divider", !compact && "md:hidden")}>
         {rows.map((r) => (
-          <li key={r.id} className="flex items-center gap-3 py-3">
-            <IconTile icon={r.category?.icon ?? "circle-ellipsis"} color={r.category?.color ?? "#94A3B8"} size={40} />
-            <div className="min-w-0 flex-1">
-              <p className="flex items-center gap-1.5 truncate text-[14.5px] font-semibold text-ink">
-                <span className="truncate">{r.title}</span>
-                {r.recurring_id && <Icon name="repeat" size={13} className="shrink-0 text-ink-2" aria-label={t.transactions.recurringBadge} />}
-              </p>
-              <p className="truncate text-[12.5px] text-ink-2">
-                {r.category?.name} · {fmtDate(r.occurred_on)}
-              </p>
-            </div>
-            <span className={cn("amount text-[14.5px]", r.type === "income" ? "text-income-text" : "text-ink")}>
-              {signedMoney(r.amount, r.type, currency)}
-            </span>
-            {!compact && actions(r)}
+          <li key={r.id} className="flex items-center gap-1">
+            {/* Dodir na red otvara uređivanje; tako naziv i iznos imaju mjesta i na iPhoneu. */}
+            <button
+              type="button"
+              onClick={() => open({ tx: r })}
+              aria-label={`${t.common.edit}: ${r.title}`}
+              className="-mx-2 flex min-w-0 flex-1 items-center gap-3 rounded-control px-2 py-3 text-left transition-colors active:bg-bg"
+            >
+              <IconTile icon={r.category?.icon ?? "circle-ellipsis"} color={r.category?.color ?? "#94A3B8"} size={40} />
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-1.5 text-[14.5px] font-semibold text-ink">
+                  <span className="truncate">{r.title}</span>
+                  {r.recurring_id && <Icon name="repeat" size={13} className="shrink-0 text-ink-2" aria-label={t.transactions.recurringBadge} />}
+                </span>
+                <span className="block truncate text-[12.5px] text-ink-2">
+                  {r.category?.name} · {fmtDate(r.occurred_on)}
+                </span>
+              </span>
+              <span className={cn("amount shrink-0 text-[14.5px]", r.type === "income" ? "text-income-text" : "text-ink")}>
+                {signedMoney(r.amount, r.type, currency)}
+              </span>
+            </button>
+            {!compact && (
+              <IconButton
+                label={`${t.common.delete}: ${r.title}`}
+                size={36}
+                onClick={() => setToDelete(r)}
+                className="shrink-0 hover:bg-expense-soft! hover:text-expense-text!"
+              >
+                <Icon name="trash-2" size={16} />
+              </IconButton>
+            )}
           </li>
         ))}
       </ul>

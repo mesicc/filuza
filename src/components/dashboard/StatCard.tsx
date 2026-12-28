@@ -13,6 +13,8 @@ interface Props {
   /** Promjena u % prema prethodnom periodu. `goodWhen` određuje boju. */
   delta?: number | null;
   goodWhen?: "up" | "down";
+  /** Dugme pored ikone (npr. olovka za uređivanje). */
+  action?: ReactNode;
 }
 
 const TONE = {
@@ -22,15 +24,18 @@ const TONE = {
   brand: "bg-soft text-accent",
 };
 
-export function StatCard({ label, value, icon, tone = "neutral", hint, delta, goodWhen = "up" }: Props) {
+export function StatCard({ label, value, icon, tone = "neutral", hint, delta, goodWhen = "up", action }: Props) {
   const good = delta == null ? null : goodWhen === "up" ? delta >= 0 : delta <= 0;
   return (
     <Card className="flex flex-col gap-3 p-5! tb:p-5!">
       <div className="flex items-center justify-between gap-3">
         <p className="text-[13.5px] font-medium text-ink-2">{label}</p>
-        <span className={cn("grid size-9 place-items-center rounded-[10px]", TONE[tone])}>
-          <Icon name={icon} size={18} />
-        </span>
+        <div className="flex items-center gap-1">
+          {action}
+          <span className={cn("grid size-9 place-items-center rounded-[10px]", TONE[tone])}>
+            <Icon name={icon} size={18} />
+          </span>
+        </div>
       </div>
       <p
         className={cn(

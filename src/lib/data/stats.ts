@@ -44,6 +44,23 @@ export async function getBalanceUntil(to: ISODate): Promise<number> {
   return toNum(data);
 }
 
+export interface BalanceAnchor {
+  amount: number;
+  on: ISODate;
+}
+
+/** Ručno upisano stanje ili `null` kad se stanje računa automatski. */
+export async function getBalanceAnchor(): Promise<BalanceAnchor | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("user_settings")
+    .select("balance_anchor, balance_anchor_on")
+    .maybeSingle();
+  if (error) throw error;
+  if (data?.balance_anchor == null || !data.balance_anchor_on) return null;
+  return { amount: toNum(data.balance_anchor), on: data.balance_anchor_on };
+}
+
 export interface SeriesPoint {
   /** `YYYY-MM-01` za mjesece, `YYYY-MM-DD` za dane. */
   date: string;

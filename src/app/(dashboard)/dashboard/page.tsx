@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CategoryDonut } from "@/components/charts/CategoryDonut";
 import { IncomeExpenseChart } from "@/components/charts/IncomeExpenseChart";
+import { BalanceEditor } from "@/components/dashboard/BalanceEditor";
 import { BudgetBar, NoBudget } from "@/components/dashboard/BudgetSummary";
 import { MonthPicker } from "@/components/dashboard/MonthPicker";
 import { StatCard } from "@/components/dashboard/StatCard";
@@ -12,13 +13,13 @@ import { PageHeader, SectionTitle } from "@/components/ui/PageHeader";
 import { Card, IconTile } from "@/components/ui/primitives";
 import { budgetProgress, listBudgets } from "@/lib/data/budgets";
 import { listCategories } from "@/lib/data/categories";
-import { getBalanceUntil, getCategoryTotals, getMonthlyTotals, getPeriodSummary, hasAnyTransaction } from "@/lib/data/stats";
+import { getBalanceAnchor, getBalanceUntil, getCategoryTotals, getMonthlyTotals, getPeriodSummary, hasAnyTransaction } from "@/lib/data/stats";
 import { recentTransactions } from "@/lib/data/transactions";
 import { getDictionary } from "@/lib/i18n";
 import { Icon } from "@/lib/icons";
 import { getAppContext } from "@/lib/session";
 import { cn } from "@/lib/utils/cn";
-import { FIRST_YEAR, fmtMonth, fmtMonthShort, monthEnd, monthKey, monthStart, shiftMonth, todayISO } from "@/lib/utils/dates";
+import { FIRST_YEAR, fmtDate, fmtMonth, fmtMonthShort, monthEnd, monthKey, monthStart, shiftMonth, todayISO } from "@/lib/utils/dates";
 import { money, pctChange, pctS, vocative } from "@/lib/utils/format";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -39,7 +40,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
   const to = monthEnd(month);
   const prev = shiftMonth(month, -1);
 
-  const [any, summary, prevSummary, balance, series, cats, recent, budgets, allCats] = await Promise.all([
+  const [any, summary, prevSummary, balance, series, cats, recent, budgets, allCats, anchor, balanceNow] = await Promise.all([
     hasAnyTransaction(),
     getPeriodSummary(from, to),
     getPeriodSummary(monthStart(prev), monthEnd(prev)),
@@ -49,6 +50,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
     recentTransactions(10),
     listBudgets(),
     listCategories(),
+    getBalanceAnchor(),
+    getBalanceUntil(todayISO()),
   ]);
   const catName = new Map(allCats.map((c) => [c.id, c.name]));
 
@@ -119,7 +122,18 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
           goodWhen="down"
           hint={expDelta != null ? t.dashboard.vsPrevious : fmtMonth(month)}
         />
-        <StatCard label={t.dashboard.balance} value={money(balance, cur)} icon="wallet" tone="neutral" hint={t.dashboard.balanceHint} />
+        <StatCard
+          label={t.dashboard.balance}
+          value={money(balance, cur)}
+          icon="wallet"
+          tone="neutral"
+          action={<BalanceEditor current={balanceNow} anchor={anchor} />}
+          hint={
+            anchor
+              ? `${t.balance.manualHint} ${fmtDate(anchor.on)}: ${money(anchor.amount, cur)} ${t.balance.plusChanges}`
+              : t.dashboard.balanceHint
+          }
+        />
         <StatCard
           label={t.dashboard.savingsRate}
           value={summary.savingsRate == null ? "—" : pctS(summary.savingsRate)}

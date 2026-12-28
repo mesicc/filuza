@@ -69,8 +69,11 @@ export function TransactionFilters({ filters, categories }: { filters: TxFilters
           wrapClassName="flex-1 [&_label]:sr-only [&>div:first-child]:hidden"
         />
       </div>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      {/* Mobitel: kategorija i sortiranje u punoj širini, datumi jedan pored drugog.
+          Tablet: 2 × 2. Desktop: sve u jednom redu. */}
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Select
+          wrapClassName="col-span-2 md:col-span-1"
           label={t.common.category}
           value={filters.category}
           onChange={(e) => push({ category: e.target.value })}
@@ -85,7 +88,7 @@ export function TransactionFilters({ filters, categories }: { filters: TxFilters
         </Select>
         <TextField label={t.common.from} type="date" value={filters.from} max={filters.to || undefined} onChange={(e) => push({ from: e.target.value })} />
         <TextField label={t.common.to} type="date" value={filters.to} min={filters.from || undefined} onChange={(e) => push({ to: e.target.value })} />
-        <Select label="Sortiranje" value={filters.sort} onChange={(e) => push({ sort: e.target.value === "date_desc" ? "" : e.target.value })}>
+        <Select wrapClassName="col-span-2 md:col-span-1" label="Sortiranje" value={filters.sort} onChange={(e) => push({ sort: e.target.value === "date_desc" ? "" : e.target.value })}>
           <option value="date_desc">{t.transactions.sortNewest}</option>
           <option value="date_asc">{t.transactions.sortOldest}</option>
           <option value="amount_desc">{t.transactions.sortHighest}</option>

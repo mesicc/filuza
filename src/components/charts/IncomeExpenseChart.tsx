@@ -25,8 +25,9 @@ export function IncomeExpenseChart({ data, height = 280 }: { data: IncomeExpense
             tickLine={false}
             axisLine={false}
             tick={{ fill: "var(--color-ink-2)", fontSize: 12 }}
-            interval={dense ? "preserveStartEnd" : 0}
-            minTickGap={8}
+            // Na uskom ekranu (iPhone) recharts sam preskače oznake koje bi se preklopile.
+            interval="preserveStartEnd"
+            minTickGap={dense ? 8 : 4}
           />
           <YAxis
             tickLine={false}

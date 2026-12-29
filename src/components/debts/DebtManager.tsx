@@ -162,7 +162,7 @@ export function DebtManager({ debts }: { debts: Debt[] }) {
 
   return (
     <div className="grid gap-5">
-      <section aria-label={t.debts.title} className="grid gap-4 sm:grid-cols-3">
+      <section aria-label={t.debts.title} className="grid grid-cols-3 gap-2.5 tb:gap-4">
         <Summary label={t.debts.owedToYou} value={money(recv, currency)} tone="income" icon="arrow-down-left" />
         <Summary label={t.debts.youOwe} value={money(pay, currency)} tone="expense" icon="arrow-up-right" />
         <Summary label={t.debts.net} value={money(net, currency)} tone={net < 0 ? "expense" : "neutral"} icon="scale" />
@@ -195,20 +195,21 @@ export function DebtManager({ debts }: { debts: Debt[] }) {
 
 function Summary({ label, value, tone, icon }: { label: string; value: string; tone: "income" | "expense" | "neutral"; icon: string }) {
   return (
-    <Card className="flex items-center gap-3.5 p-5! tb:p-5!">
+    // Mobitel: tri male kartice u jednom redu (bez ikone); od tableta s ikonom.
+    <Card className="flex min-w-0 items-center gap-3.5 px-3! py-3.5! tb:p-5!">
       <span
         className={cn(
-          "grid size-10 shrink-0 place-items-center rounded-[12px]",
+          "hidden size-10 shrink-0 place-items-center rounded-[12px] tb:grid",
           tone === "income" ? "bg-income-soft text-income-text" : tone === "expense" ? "bg-expense-soft text-expense-text" : "bg-soft text-accent",
         )}
       >
         <Icon name={icon} size={18} />
       </span>
       <div className="min-w-0">
-        <p className="text-[13px] font-medium text-ink-2">{label}</p>
+        <p className="truncate text-[12px] font-medium text-ink-2 tb:text-[13px]">{label}</p>
         <p
           className={cn(
-            "amount text-[20px] leading-7",
+            "amount truncate text-[15px] leading-6 tb:text-[20px] tb:leading-7",
             tone === "income" ? "text-income-text" : tone === "expense" ? "text-expense-text" : "text-ink",
           )}
         >

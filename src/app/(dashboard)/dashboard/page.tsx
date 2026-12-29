@@ -134,12 +134,19 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
               : t.dashboard.balanceHint
           }
         />
+        {/* Ušteđeno = prihodi − rashodi odabranog mjeseca; postotak = koliki dio prihoda je ostao. */}
         <StatCard
           label={t.dashboard.savingsRate}
-          value={summary.savingsRate == null ? "—" : pctS(summary.savingsRate)}
+          value={money(summary.net, cur)}
           icon="piggy-bank"
-          tone="brand"
-          hint={`${t.dashboard.savingsHint} · ${money(summary.net, cur)}`}
+          tone={summary.net < 0 ? "expense" : "income"}
+          hint={
+            summary.net < 0
+              ? t.dashboard.overspent
+              : summary.savingsRate == null
+                ? t.dashboard.savingsExplain
+                : `${pctS(summary.savingsRate)} ${t.dashboard.savingsOfIncome} · ${t.dashboard.savingsExplain.toLowerCase()}`
+          }
         />
       </section>
 

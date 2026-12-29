@@ -50,42 +50,45 @@ export function DebtManager({ debts }: { debts: Debt[] }) {
     const today = todayISO();
     const overdue = !d.settled_on && d.due_on && d.due_on < today;
     const isRecv = d.kind === "receivable";
+    const amountTone = d.settled_on ? "text-ink-2" : isRecv ? "text-income-text" : "text-expense-text";
     return (
-      <li key={d.id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
-        <span
-          className={cn(
-            "grid size-10 shrink-0 place-items-center rounded-[12px]",
-            d.settled_on ? "bg-soft text-ink-2" : isRecv ? "bg-income-soft text-income-text" : "bg-expense-soft text-expense-text",
-          )}
+      <li key={d.id} className="flex items-start gap-1 py-3 first:pt-0 last:pb-0">
+        {/* Dodir na unos otvara uređivanje (na mobitelu nema olovke, pa ime ima mjesta). */}
+        <button
+          type="button"
+          onClick={() => setEditing({ kind: d.kind, debt: d })}
+          aria-label={`${t.common.edit}: ${d.person}`}
+          className="-m-1.5 flex min-w-0 flex-1 items-start gap-3 rounded-control p-1.5 text-left transition-colors active:bg-bg tb:pointer-events-none"
         >
-          <Icon name={d.settled_on ? "circle-check" : isRecv ? "arrow-down-left" : "arrow-up-right"} size={18} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-baseline justify-between gap-3">
-            <p className={cn("truncate text-[15px] font-semibold text-ink", d.settled_on && "text-ink-2 line-through")}>{d.person}</p>
-            <p
-              className={cn(
-                "amount shrink-0 text-[15.5px]",
-                d.settled_on ? "text-ink-2" : isRecv ? "text-income-text" : "text-expense-text",
-              )}
-            >
-              {money(d.amount, currency)}
-            </p>
-          </div>
-          <p className="mt-0.5 flex flex-wrap gap-x-2 text-[12.5px] text-ink-2">
-            <span>{fmtDate(d.incurred_on)}</span>
-            {d.settled_on ? (
-              <span>
-                · {t.debts.settledOn} {fmtDate(d.settled_on)}
-              </span>
-            ) : d.due_on ? (
-              <span className={cn(overdue && "font-semibold text-expense-text")}>
-                · {overdue ? t.debts.overdue : t.debts.due}: {fmtDate(d.due_on)}
-              </span>
-            ) : null}
-          </p>
-          {d.note && <p className="mt-1 text-[13px] leading-5 text-ink-2">{d.note}</p>}
-        </div>
+          <span
+            className={cn(
+              "grid size-10 shrink-0 place-items-center rounded-[12px]",
+              d.settled_on ? "bg-soft text-ink-2" : isRecv ? "bg-income-soft text-income-text" : "bg-expense-soft text-expense-text",
+            )}
+          >
+            <Icon name={d.settled_on ? "circle-check" : isRecv ? "arrow-down-left" : "arrow-up-right"} size={18} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="flex items-baseline justify-between gap-3">
+              <span className={cn("truncate text-[15px] font-semibold text-ink", d.settled_on && "text-ink-2 line-through")}>{d.person}</span>
+              <span className={cn("amount hidden shrink-0 text-[15.5px] tb:inline", amountTone)}>{money(d.amount, currency)}</span>
+            </span>
+            <span className={cn("amount block text-[15px] tb:hidden", amountTone)}>{money(d.amount, currency)}</span>
+            <span className="mt-0.5 flex flex-wrap gap-x-2 text-[12.5px] text-ink-2">
+              <span>{fmtDate(d.incurred_on)}</span>
+              {d.settled_on ? (
+                <span>
+                  · {t.debts.settledOn} {fmtDate(d.settled_on)}
+                </span>
+              ) : d.due_on ? (
+                <span className={cn(overdue && "font-semibold text-expense-text")}>
+                  · {overdue ? t.debts.overdue : t.debts.due}: {fmtDate(d.due_on)}
+                </span>
+              ) : null}
+            </span>
+            {d.note && <span className="mt-1 block text-[13px] leading-5 text-ink-2">{d.note}</span>}
+          </span>
+        </button>
         <div className="flex shrink-0">
           {d.settled_on ? (
             <IconButton label={`${t.debts.reopen}: ${d.person}`} size={36} disabled={busyId === d.id} onClick={() => settle(d, false)}>
@@ -102,7 +105,12 @@ export function DebtManager({ debts }: { debts: Debt[] }) {
               <Icon name="check" size={16} />
             </IconButton>
           )}
-          <IconButton label={`${t.common.edit}: ${d.person}`} size={36} onClick={() => setEditing({ kind: d.kind, debt: d })}>
+          <IconButton
+            label={`${t.common.edit}: ${d.person}`}
+            size={36}
+            onClick={() => setEditing({ kind: d.kind, debt: d })}
+            className="hidden! tb:grid!"
+          >
             <Icon name="pencil" size={16} />
           </IconButton>
           <IconButton

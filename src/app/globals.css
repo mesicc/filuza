@@ -361,6 +361,37 @@
       font-size: 16px;
     }
   }
+  /* Datum: iOS Safari prazno polje skuplja i centrira tekst, a u uskom polju
+     Chrome siječe ikonu kalendara. */
+  input[type="date"].fz-field {
+    display: block;
+    min-height: 46px;
+    padding-right: 10px;
+    text-align: left;
+  }
+  input[type="date"].fz-field::-webkit-date-and-time-value {
+    text-align: left;
+    margin: 0;
+  }
+  input[type="date"].fz-field::-webkit-datetime-edit {
+    padding: 0;
+  }
+  input[type="date"].fz-field::-webkit-calendar-picker-indicator {
+    margin-left: 4px;
+    padding: 0;
+  }
+  @media (max-width: 47.49rem) {
+    input[type="date"].fz-field {
+      padding-left: 12px;
+      padding-right: 8px;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+    /* Na telefonu dodir na polje ionako otvara kalendar; ikona bi se samo odsjekla. */
+    input[type="date"].fz-field::-webkit-calendar-picker-indicator {
+      display: none;
+    }
+  }
   textarea.fz-field {
     height: auto;
     min-height: 72px;

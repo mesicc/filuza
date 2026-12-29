@@ -197,6 +197,7 @@ export const bs = {
     editTitle: "Uredi transakciju",
     newTitle: "Nova transakcija",
     search: "Pretraži po nazivu ili bilješci",
+    moreFilters: "Filteri",
     allCategories: "Sve kategorije",
     sortNewest: "Najnovije prvo",
     sortOldest: "Najstarije prvo",

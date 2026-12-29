@@ -82,6 +82,7 @@ import {
   Shield,
   ShieldCheck,
   Shirt,
+  SlidersHorizontal,
   ShoppingBag,
   ShoppingBasket,
   Smartphone,
@@ -176,6 +177,7 @@ export const ICONS = {
   languages: Languages,
   user: User,
   sparkles: Sparkles,
+  "sliders-horizontal": SlidersHorizontal,
   // Kategorije
   "shopping-basket": ShoppingBasket,
   utensils: Utensils,

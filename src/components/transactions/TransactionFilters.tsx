@@ -44,6 +44,9 @@ export function TransactionFilters({ filters, categories }: { filters: TxFilters
 
   const cats = categories.filter((c) => filters.type === "all" || c.type === filters.type);
   const active = Boolean(filters.q || filters.type !== "all" || filters.category || filters.from || filters.to || filters.sort !== "date_desc");
+  // Na mobitelu su kategorija, datumi i sortiranje skriveni iza dugmeta „Filteri“.
+  const detailCount = [filters.category, filters.from, filters.to, filters.sort !== "date_desc"].filter(Boolean).length;
+  const [showDetails, setShowDetails] = useState(detailCount > 0);
 
   return (
     <div className={cn("grid gap-3 transition-opacity", pending && "opacity-70")} aria-busy={pending}>
@@ -69,9 +72,24 @@ export function TransactionFilters({ filters, categories }: { filters: TxFilters
           wrapClassName="flex-1 [&_label]:sr-only [&>div:first-child]:hidden"
         />
       </div>
+      <Button
+        variant="secondary"
+        size="sm"
+        className="justify-self-start md:hidden"
+        aria-expanded={showDetails}
+        aria-controls="tx-filter-details"
+        onClick={() => setShowDetails((v) => !v)}
+      >
+        <Icon name="sliders-horizontal" size={16} />
+        {t.transactions.moreFilters}
+        {detailCount > 0 && (
+          <span className="grid size-5 place-items-center rounded-full bg-primary text-[11px] font-bold text-white">{detailCount}</span>
+        )}
+        <Icon name="chevron-down" size={16} className={cn("transition-transform", showDetails && "rotate-180")} />
+      </Button>
       {/* Mobitel: kategorija i sortiranje u punoj širini, datumi jedan pored drugog.
           Tablet: 2 × 2. Desktop: sve u jednom redu. */}
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div id="tx-filter-details" className={cn("grid-cols-2 gap-3 md:grid xl:grid-cols-4", showDetails ? "grid" : "hidden")}>
         <Select
           wrapClassName="col-span-2 md:col-span-1"
           label={t.common.category}

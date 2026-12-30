@@ -78,6 +78,7 @@ export function BudgetManager({
 
       <Card>
         <SectionTitle
+          stack
           title={t.budgets.perCategory}
           right={
             <Button size="sm" variant="secondary" disabled={!free.length} onClick={() => setEditing({ kind: "category" })}>

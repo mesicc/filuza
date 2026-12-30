@@ -16,10 +16,21 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
 }
 
 /** Naslov sekcije unutar kartice. */
-export function SectionTitle({ title, subtitle, right }: { title: string; subtitle?: ReactNode; right?: ReactNode }) {
+export function SectionTitle({
+  title,
+  subtitle,
+  right,
+  stack,
+}: {
+  title: string;
+  subtitle?: ReactNode;
+  right?: ReactNode;
+  /** Za veće dugme desno: kad naslov i dugme ne stanu u red (npr. iPhone), dugme prelazi ispod naslova. */
+  stack?: boolean;
+}) {
   return (
-    <div className="mb-4 flex items-start justify-between gap-4">
-      <div className="min-w-0">
+    <div className="mb-4 flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+      <div className={stack ? "min-w-[min(100%,13rem)] flex-1" : "min-w-0"}>
         <h2 className="font-display text-[17px] leading-6 font-bold tracking-[-0.01em] text-heading">{title}</h2>
         {subtitle && <p className="mt-0.5 text-[13px] text-ink-2">{subtitle}</p>}
       </div>

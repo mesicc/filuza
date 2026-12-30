@@ -133,6 +133,7 @@ export function DebtManager({ debts }: { debts: Debt[] }) {
     return (
       <Card>
         <SectionTitle
+          stack
           title={isRecv ? t.debts.receivables : t.debts.payables}
           subtitle={`${isRecv ? t.debts.receivablesHint : t.debts.payablesHint} · ${money(isRecv ? recv : pay, currency)} ${t.debts.open}`}
           right={

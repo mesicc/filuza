@@ -254,14 +254,15 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: SP
       <Card>
         <SectionTitle title={`${t.analytics.yearly} ${year}`} subtitle={`${t.common.incomes} ${money(yearlyTotals.income, cur)} · ${t.common.expenses} ${money(yearlyTotals.expense, cur)}`} />
         <IncomeExpenseChart data={yearly.map((p) => ({ label: MONTHS[Number(p.date.slice(5, 7)) - 1].slice(0, 3), income: p.income, expense: p.expense }))} height={240} />
+        {/* Mobitel: kratki nazivi mjeseci i manji font, pa sve četiri kolone stanu bez klizanja. */}
         <div className="mt-5 overflow-x-auto">
-          <table className="w-full min-w-[520px] text-[13.5px]">
+          <table className="w-full text-[12.5px] tb:text-[13.5px]">
             <thead>
               <tr className="border-b border-divider text-left text-[12.5px] text-ink-2">
-                <th className="py-2 font-medium">Mjesec</th>
-                <th className="py-2 text-right font-medium">{t.common.incomes}</th>
-                <th className="py-2 text-right font-medium">{t.common.expenses}</th>
-                <th className="py-2 text-right font-medium">{t.analytics.net}</th>
+                <th className="py-2 pr-2 font-medium">Mjesec</th>
+                <th className="py-2 pl-2 text-right font-medium">{t.common.incomes}</th>
+                <th className="py-2 pl-2 text-right font-medium">{t.common.expenses}</th>
+                <th className="py-2 pl-2 text-right font-medium">{t.analytics.net}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-divider">
@@ -269,10 +270,15 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: SP
                 const net = p.income - p.expense;
                 return (
                   <tr key={p.date}>
-                    <td className="py-2 text-ink">{MONTHS[Number(p.date.slice(5, 7)) - 1]}</td>
-                    <td className="py-2 text-right text-income-text tnum">{money(p.income, cur)}</td>
-                    <td className="py-2 text-right text-ink tnum">{money(p.expense, cur)}</td>
-                    <td className={cn("py-2 text-right font-semibold tnum", net < 0 ? "text-expense-text" : "text-ink")}>{money(net, cur)}</td>
+                    <td className="py-2 pr-2 text-ink">
+                      <span className="tb:hidden">{MONTHS[Number(p.date.slice(5, 7)) - 1].slice(0, 3)}</span>
+                      <span className="hidden tb:inline">{MONTHS[Number(p.date.slice(5, 7)) - 1]}</span>
+                    </td>
+                    <td className="py-2 pl-2 text-right whitespace-nowrap text-income-text tnum">{money(p.income, cur)}</td>
+                    <td className="py-2 pl-2 text-right whitespace-nowrap text-ink tnum">{money(p.expense, cur)}</td>
+                    <td className={cn("py-2 pl-2 text-right whitespace-nowrap font-semibold tnum", net < 0 ? "text-expense-text" : "text-ink")}>
+                      {money(net, cur)}
+                    </td>
                   </tr>
                 );
               })}

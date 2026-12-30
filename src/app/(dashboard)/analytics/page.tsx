@@ -200,8 +200,9 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: SP
                       <span className="sr-only">Stavka</span>
                     </th>
                     <th className="py-2 text-right font-medium">{t.analytics.current}</th>
-                    <th className="py-2 text-right font-medium">{t.analytics.previous}</th>
-                    <th className="py-2 text-right font-medium">{t.analytics.change}</th>
+                    {/* Na mobitelu je prethodni period ispod trenutnog iznosa, ne u svojoj koloni. */}
+                    <th className="hidden py-2 text-right font-medium tb:table-cell">{t.analytics.previous}</th>
+                    <th className="py-2 pl-3 text-right font-medium">{t.analytics.change}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-divider">
@@ -211,9 +212,19 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: SP
                     return (
                       <tr key={r.label}>
                         <td className="py-3 font-medium text-ink">{r.label}</td>
-                        <td className="py-3 text-right font-semibold text-ink tnum">{money(r.cur, cur)}</td>
-                        <td className="py-3 text-right text-ink-2 tnum">{money(r.prev, cur)}</td>
-                        <td className={cn("py-3 text-right font-semibold tnum", good == null ? "text-ink-2" : good ? "text-income-text" : "text-expense-text")}>
+                        <td className="py-3 text-right whitespace-nowrap tnum">
+                          <span className="font-semibold text-ink">{money(r.cur, cur)}</span>
+                          <span className="block text-[12px] text-ink-2 tb:hidden">
+                            {t.analytics.before} {money(r.prev, cur)}
+                          </span>
+                        </td>
+                        <td className="hidden py-3 pl-3 text-right whitespace-nowrap text-ink-2 tnum tb:table-cell">{money(r.prev, cur)}</td>
+                        <td
+                          className={cn(
+                            "py-3 pl-3 text-right whitespace-nowrap font-semibold tnum",
+                            good == null ? "text-ink-2" : good ? "text-income-text" : "text-expense-text",
+                          )}
+                        >
                           {d == null ? "—" : `${d >= 0 ? "+" : "−"}${pctS(Math.abs(d))}`}
                         </td>
                       </tr>

@@ -313,6 +313,7 @@ export const bs = {
     net: "Neto",
     difference: "Razlika",
     current: "Ovaj period",
+    before: "prije",
     previous: "Prethodni period",
     change: "Promjena",
     times: "puta",

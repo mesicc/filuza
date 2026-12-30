@@ -62,12 +62,13 @@ export function RecurringManager({ items, categories }: { items: RecurringTransa
 
   return (
     <>
-      <div className="mb-5 flex flex-wrap items-center justify-end gap-2.5">
-        <Button variant="secondary" onClick={processNow} busy={busyId === "process"} disabled={!items.length}>
+      {/* Mobitel: dva dugmeta jedno pored drugog u punoj širini; od tableta desno. */}
+      <div className="mb-5 grid grid-cols-2 gap-2.5 tb:flex tb:flex-wrap tb:items-center tb:justify-end">
+        <Button variant="secondary" onClick={processNow} busy={busyId === "process"} disabled={!items.length} className="gap-1.5! px-2.5! text-[14px]! tb:gap-2! tb:px-[18px]! tb:text-[15px]!">
           <Icon name="refresh-cw" size={16} />
           {t.recurring.processNow}
         </Button>
-        <Button onClick={() => setEditing({})} disabled={!categories.length}>
+        <Button onClick={() => setEditing({})} disabled={!categories.length} className="gap-1.5! px-2.5! text-[14px]! tb:gap-2! tb:px-[18px]! tb:text-[15px]!">
           <Icon name="plus" size={18} />
           {t.recurring.add}
         </Button>

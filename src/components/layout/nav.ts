@@ -12,6 +12,7 @@ export const NAV: NavItem[] = [
   { href: "/categories", icon: "tags", label: (t) => t.nav.categories },
   { href: "/budgets", icon: "piggy-bank", label: (t) => t.nav.budgets },
   { href: "/recurring", icon: "repeat", label: (t) => t.nav.recurring },
+  { href: "/debts", icon: "hand-coins", label: (t) => t.nav.debts },
   { href: "/analytics", icon: "chart-column", label: (t) => t.nav.analytics },
   { href: "/settings", icon: "settings", label: (t) => t.nav.settings },
 ];

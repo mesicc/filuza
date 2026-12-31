@@ -13,6 +13,7 @@ import { PageHeader, SectionTitle } from "@/components/ui/PageHeader";
 import { Card, IconTile } from "@/components/ui/primitives";
 import { budgetProgress, listBudgets } from "@/lib/data/budgets";
 import { listCategories } from "@/lib/data/categories";
+import { debtTotals, listDebts } from "@/lib/data/debts";
 import { getBalanceAnchor, getBalanceUntil, getCategoryTotals, getMonthlyTotals, getPeriodSummary, hasAnyTransaction } from "@/lib/data/stats";
 import { recentTransactions } from "@/lib/data/transactions";
 import { getDictionary } from "@/lib/i18n";
@@ -40,7 +41,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
   const to = monthEnd(month);
   const prev = shiftMonth(month, -1);
 
-  const [any, summary, prevSummary, balance, series, cats, recent, budgets, allCats, anchor, balanceNow] = await Promise.all([
+  const [any, summary, prevSummary, balance, series, cats, recent, budgets, allCats, anchor, balanceNow, debts] = await Promise.all([
     hasAnyTransaction(),
     getPeriodSummary(from, to),
     getPeriodSummary(monthStart(prev), monthEnd(prev)),
@@ -52,7 +53,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
     listCategories(),
     getBalanceAnchor(),
     getBalanceUntil(todayISO()),
+    listDebts(),
   ]);
+  const owed = debtTotals(debts);
   const catName = new Map(allCats.map((c) => [c.id, c.name]));
 
   const firstName = ctx.fullName.trim().split(/\s+/)[0] ?? "";
@@ -218,6 +221,33 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
                 <p className="text-[13px] text-ink-2">
                   {money(summary.expense, cur)} vs {money(prevSummary.expense, cur)}
                   {spentPct != null && ` (${spentPct >= 0 ? "+" : "−"}${pctS(Math.abs(spentPct))})`}
+                </p>
+              </div>
+            </div>
+          </Card>
+
+          <Card>
+            <SectionTitle
+              title={t.debts.title}
+              right={
+                <Link href="/debts" className="shrink-0 text-[13.5px] font-semibold text-accent hover:underline">
+                  {owed.receivableCount + owed.payableCount ? t.common.edit : t.common.add} →
+                </Link>
+              }
+            />
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-control bg-income-soft/60 px-3.5 py-3">
+                <p className="text-[12.5px] font-medium text-ink-2">{t.debts.owedToYou}</p>
+                <p className="amount text-[17px] text-income-text">{money(owed.receivable, cur)}</p>
+                <p className="text-[12px] text-ink-2">
+                  {owed.receivableCount} {t.debts.open}
+                </p>
+              </div>
+              <div className="rounded-control bg-expense-soft/60 px-3.5 py-3">
+                <p className="text-[12.5px] font-medium text-ink-2">{t.debts.youOwe}</p>
+                <p className="amount text-[17px] text-expense-text">{money(owed.payable, cur)}</p>
+                <p className="text-[12px] text-ink-2">
+                  {owed.payableCount} {t.debts.open}
                 </p>
               </div>
             </div>

@@ -12,6 +12,9 @@ Svaki korisnik ima svoj račun i vidi **isključivo svoje podatke**. To osigurav
   - 19 zadanih kategorija (13 rashoda i 6 prihoda) se kreiraju pri registraciji;
   - vlastite kategorije s ikonom i bojom;
   - brisanje kategorije koja se koristi premješta transakcije u drugu kategoriju i ništa ne briše.
+- **Trenutno stanje**: računa se samo (svi prihodi − svi rashodi), a može se i ručno upisati koliko stvarno imaš na neki dan; od tog dana Filuza dalje dodaje prihode i oduzima rashode.
+- **Ušteđeno ovaj mjesec**: prihodi − rashodi odabranog mjeseca i koliki dio prihoda je ostao.
+- **Dugovi**: potraživanja (ko tebi duguje) i dugovanja (kome ti duguješ), s rokom, bilješkom i oznakom „vraćeno“. Zbir je i na početnoj.
 - **Budžeti**: ukupni mjesečni i po kategorijama, s upozorenjem na 80% i pri prekoračenju.
 - **Ponavljajuće stavke**: mjesečno (stanarina, pretplate, plaća…). Evidentiraju se automatski bez plaćenog crona i bez duplikata.
 - **Statistika**:
@@ -133,6 +136,7 @@ U Supabase Dashboardu otvori **SQL Editor → New query**. Zalijepi i pokreni (*
 2. `20261225000002_rls_policies.sql`: Row Level Security.
 3. `20261225000003_functions.sql`: zadane kategorije, ponavljanja, statistika.
 4. `20261225000004_demo_data.sql`: *opcionalno*, funkcija za demo podatke. Sama po sebi ne upisuje ništa.
+5. `20261227000005_balance_and_debts.sql`: ručno stanje i tabela dugova (s RLS-om).
 
 Svaki fajl treba završiti porukom *Success. No rows returned*.
 
@@ -287,7 +291,7 @@ Arhitektura se ne mijenja. Mijenjaju se samo postavke:
 
 ## 10. Sigurnost: kako je zaštićeno
 
-- **Row Level Security je uključen na svim tabelama** (`profiles`, `user_settings`, `categories`, `transactions`, `budgets`, `recurring_transactions`). Pravila dozvoljavaju čitanje i izmjenu samo kad je `user_id = auth.uid()`. Čak i ako neko pozove API direktno s javnim ključem, ne može vidjeti tuđe podatke.
+- **Row Level Security je uključen na svim tabelama** (`profiles`, `user_settings`, `categories`, `transactions`, `budgets`, `recurring_transactions`, `debts`). Pravila dozvoljavaju čitanje i izmjenu samo kad je `user_id = auth.uid()`. Čak i ako neko pozove API direktno s javnim ključem, ne može vidjeti tuđe podatke.
 - `user_id` se ne šalje iz preglednika. Baza ga sama postavlja iz prijavljenog korisnika (`default auth.uid()`), a pokušaj upisa tuđeg `user_id` odbija RLS.
 - **Kompozitni strani ključevi** sprječavaju povezivanje transakcije s tuđom kategorijom ili kategorijom pogrešnog tipa.
 - Anonimni korisnici nemaju nikakav pristup tabelama ni funkcijama.
@@ -314,14 +318,16 @@ npm run build
 npm run test:db
 ```
 
-`test:db` pokreće sve migracije u ugrađenom PostgreSQL-u (PGlite), uz emulaciju Supabase `auth` sheme i uloga. Ima 40 provjera:
+`test:db` pokreće sve migracije u ugrađenom PostgreSQL-u (PGlite), uz emulaciju Supabase `auth` sheme i uloga. Ima 58 provjera:
 
 - registracija kreira profil, postavke i kategorije;
 - korisnik B ne može čitati, mijenjati ni brisati podatke korisnika A;
 - odbijaju se lažni `user_id`, negativni iznosi i duplikati;
 - ponavljajuće stavke se ne dupliraju;
 - brisanje kategorije premješta transakcije;
-- statistika i demo podaci su izolovani po korisniku.
+- statistika i demo podaci su izolovani po korisniku;
+- ručno stanje se računa unaprijed i unazad i ne utiče na druge korisnike;
+- dugove vidi i mijenja samo njihov vlasnik.
 
 ## 12. Česti problemi
 

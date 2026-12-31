@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CategoryDonut } from "@/components/charts/CategoryDonut";
 import { IncomeExpenseChart } from "@/components/charts/IncomeExpenseChart";
+import { BalanceEditor } from "@/components/dashboard/BalanceEditor";
 import { BudgetBar, NoBudget } from "@/components/dashboard/BudgetSummary";
 import { MonthPicker } from "@/components/dashboard/MonthPicker";
 import { StatCard } from "@/components/dashboard/StatCard";
@@ -12,13 +13,14 @@ import { PageHeader, SectionTitle } from "@/components/ui/PageHeader";
 import { Card, IconTile } from "@/components/ui/primitives";
 import { budgetProgress, listBudgets } from "@/lib/data/budgets";
 import { listCategories } from "@/lib/data/categories";
-import { getBalanceUntil, getCategoryTotals, getMonthlyTotals, getPeriodSummary, hasAnyTransaction } from "@/lib/data/stats";
+import { debtTotals, listDebts } from "@/lib/data/debts";
+import { getBalanceAnchor, getBalanceUntil, getCategoryTotals, getMonthlyTotals, getPeriodSummary, hasAnyTransaction } from "@/lib/data/stats";
 import { recentTransactions } from "@/lib/data/transactions";
 import { getDictionary } from "@/lib/i18n";
 import { Icon } from "@/lib/icons";
 import { getAppContext } from "@/lib/session";
 import { cn } from "@/lib/utils/cn";
-import { fmtMonth, fmtMonthShort, monthEnd, monthKey, monthStart, shiftMonth, todayISO } from "@/lib/utils/dates";
+import { FIRST_YEAR, fmtDate, fmtMonth, fmtMonthShort, monthEnd, monthKey, monthStart, shiftMonth, todayISO } from "@/lib/utils/dates";
 import { money, pctChange, pctS, vocative } from "@/lib/utils/format";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -39,7 +41,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
   const to = monthEnd(month);
   const prev = shiftMonth(month, -1);
 
-  const [any, summary, prevSummary, balance, series, cats, recent, budgets, allCats] = await Promise.all([
+  const [any, summary, prevSummary, balance, series, cats, recent, budgets, allCats, anchor, balanceNow, debts] = await Promise.all([
     hasAnyTransaction(),
     getPeriodSummary(from, to),
     getPeriodSummary(monthStart(prev), monthEnd(prev)),
@@ -49,7 +51,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
     recentTransactions(10),
     listBudgets(),
     listCategories(),
+    getBalanceAnchor(),
+    getBalanceUntil(todayISO()),
+    listDebts(),
   ]);
+  const owed = debtTotals(debts);
   const catName = new Map(allCats.map((c) => [c.id, c.name]));
 
   const firstName = ctx.fullName.trim().split(/\s+/)[0] ?? "";
@@ -59,7 +65,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
       subtitle={t.dashboard.subtitle}
       actions={
         <>
-          <MonthPicker value={month} maxMonth={thisMonth} minYear={Math.min(2020, Number(month.slice(0, 4)))} />
+          <MonthPicker value={month} maxMonth={thisMonth} minYear={Math.min(FIRST_YEAR, Number(month.slice(0, 4)))} />
           <AddTransactionButton className="hidden sm:inline-flex" />
         </>
       }
@@ -119,13 +125,31 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
           goodWhen="down"
           hint={expDelta != null ? t.dashboard.vsPrevious : fmtMonth(month)}
         />
-        <StatCard label={t.dashboard.balance} value={money(balance, cur)} icon="wallet" tone="neutral" hint={t.dashboard.balanceHint} />
         <StatCard
-          label={t.dashboard.savingsRate}
-          value={summary.savingsRate == null ? "—" : pctS(summary.savingsRate)}
-          icon="piggy-bank"
-          tone="brand"
-          hint={`${t.dashboard.savingsHint} · ${money(summary.net, cur)}`}
+          label={t.dashboard.balance}
+          value={money(balance, cur)}
+          icon="wallet"
+          tone="neutral"
+          action={<BalanceEditor current={balanceNow} anchor={anchor} />}
+          hint={
+            anchor
+              ? `${t.balance.manualHint} ${fmtDate(anchor.on)}: ${money(anchor.amount, cur)} ${t.balance.plusChanges}`
+              : t.dashboard.balanceHint
+          }
+        />
+        {/* Razlika = prihodi − rashodi odabranog mjeseca; postotak = koliki je to dio prihoda. */}
+        <StatCard
+          label={t.dashboard.difference}
+          value={money(summary.net, cur)}
+          icon="scale"
+          tone={summary.net < 0 ? "expense" : "income"}
+          hint={
+            summary.net < 0
+              ? `${t.dashboard.differenceExplain} · ${t.dashboard.overspent.toLowerCase()}`
+              : summary.savingsRate == null
+                ? t.dashboard.differenceExplain
+                : `${t.dashboard.differenceExplain} · ${pctS(summary.savingsRate)} ${t.dashboard.ofIncome}`
+          }
         />
       </section>
 
@@ -197,6 +221,33 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
                 <p className="text-[13px] text-ink-2">
                   {money(summary.expense, cur)} vs {money(prevSummary.expense, cur)}
                   {spentPct != null && ` (${spentPct >= 0 ? "+" : "−"}${pctS(Math.abs(spentPct))})`}
+                </p>
+              </div>
+            </div>
+          </Card>
+
+          <Card>
+            <SectionTitle
+              title={t.debts.title}
+              right={
+                <Link href="/debts" className="shrink-0 text-[13.5px] font-semibold text-accent hover:underline">
+                  {owed.receivableCount + owed.payableCount ? t.common.edit : t.common.add} →
+                </Link>
+              }
+            />
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-control bg-income-soft/60 px-3.5 py-3">
+                <p className="text-[12.5px] font-medium text-ink-2">{t.debts.owedToYou}</p>
+                <p className="amount text-[17px] text-income-text">{money(owed.receivable, cur)}</p>
+                <p className="text-[12px] text-ink-2">
+                  {owed.receivableCount} {t.debts.open}
+                </p>
+              </div>
+              <div className="rounded-control bg-expense-soft/60 px-3.5 py-3">
+                <p className="text-[12.5px] font-medium text-ink-2">{t.debts.youOwe}</p>
+                <p className="amount text-[17px] text-expense-text">{money(owed.payable, cur)}</p>
+                <p className="text-[12px] text-ink-2">
+                  {owed.payableCount} {t.debts.open}
                 </p>
               </div>
             </div>

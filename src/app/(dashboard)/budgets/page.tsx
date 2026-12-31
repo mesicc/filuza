@@ -7,7 +7,7 @@ import { listCategories } from "@/lib/data/categories";
 import { getCategoryTotals, getPeriodSummary } from "@/lib/data/stats";
 import { getDictionary } from "@/lib/i18n";
 import { getAppContext } from "@/lib/session";
-import { fmtMonth, monthEnd, monthKey, monthStart, todayISO } from "@/lib/utils/dates";
+import { FIRST_YEAR, fmtMonth, monthEnd, monthKey, monthStart, todayISO } from "@/lib/utils/dates";
 
 export const metadata: Metadata = { title: "Budžeti" };
 
@@ -50,7 +50,7 @@ export default async function BudgetsPage({ searchParams }: { searchParams: SP }
       <PageHeader
         title={t.budgets.title}
         subtitle={`${t.budgets.subtitle} · ${fmtMonth(month)}`}
-        actions={<MonthPicker value={month} maxMonth={thisMonth} minYear={Math.min(2020, Number(month.slice(0, 4)))} />}
+        actions={<MonthPicker value={month} maxMonth={thisMonth} minYear={Math.min(FIRST_YEAR, Number(month.slice(0, 4)))} />}
       />
       <BudgetManager total={total} rows={rows} expenseCategories={categories.filter((c) => c.type === "expense")} />
     </>

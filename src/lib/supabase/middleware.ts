@@ -4,7 +4,7 @@ import type { Database } from "@/types/database";
 import { SUPABASE_ANON_KEY, SUPABASE_URL, isSupabaseConfigured } from "./env";
 
 /** Rute dostupne samo prijavljenim korisnicima. */
-const PRIVATE = ["/dashboard", "/transactions", "/categories", "/budgets", "/recurring", "/analytics", "/settings"];
+const PRIVATE = ["/dashboard", "/transactions", "/categories", "/budgets", "/recurring", "/debts", "/analytics", "/settings"];
 /** Rute za prijavu/registraciju – prijavljen korisnik ide na dashboard. */
 const AUTH_ONLY = ["/login", "/register", "/forgot-password"];
 

@@ -81,30 +81,43 @@ export function RecurringManager({ items, categories }: { items: RecurringTransa
               {items.map((r) => {
                 const c = catById.get(r.category_id);
                 const ended = isEnded(r);
+                const status = ended ? (
+                  t.recurring.ended
+                ) : !r.is_active ? (
+                  t.recurring.paused
+                ) : (
+                  <>
+                    {t.recurring.nextRun}: <span className={cn("tnum", r.next_run <= today && "font-semibold text-warn")}>{fmtDate(r.next_run)}</span>
+                  </>
+                );
                 return (
-                  <li key={r.id} className={cn("flex flex-wrap items-center gap-3 px-4 py-3.5 tb:px-5", (!r.is_active || ended) && "opacity-65")}>
-                    <IconTile icon={c?.icon ?? "repeat"} color={c?.color ?? "#94A3B8"} size={40} />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-[14.5px] font-semibold text-ink">{r.title}</p>
-                      <p className="truncate text-[12.5px] text-ink-2">
-                        {c?.name} · {t.recurring.monthly}, {r.day_of_month}. {t.recurring.dayOfMonth.toLowerCase()}
-                      </p>
-                    </div>
-                    <div className="text-right">
+                  <li key={r.id} className={cn("flex items-center gap-1 px-4 py-3 tb:gap-3 tb:px-5 tb:py-3.5", (!r.is_active || ended) && "opacity-65")}>
+                    {/* Mobitel: dodir na red otvara uređivanje, iznos i dospijeće su ispod naziva. */}
+                    <button
+                      type="button"
+                      onClick={() => setEditing({ item: r })}
+                      aria-label={`${t.common.edit}: ${r.title}`}
+                      className="-m-1.5 flex min-w-0 flex-1 items-center gap-3 rounded-control p-1.5 text-left transition-colors active:bg-bg tb:pointer-events-none"
+                    >
+                      <IconTile icon={c?.icon ?? "repeat"} color={c?.color ?? "#94A3B8"} size={40} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[14.5px] font-semibold text-ink">{r.title}</span>
+                        <span className="block truncate text-[12.5px] text-ink-2">
+                          {c?.name} · {t.recurring.monthly}, {r.day_of_month}. {t.recurring.dayOfMonth.toLowerCase()}
+                        </span>
+                        <span className="mt-0.5 flex flex-wrap items-baseline gap-x-2 tb:hidden">
+                          <span className={cn("amount text-[14px]", r.type === "income" ? "text-income-text" : "text-ink")}>
+                            {signedMoney(r.amount, r.type, currency)}
+                          </span>
+                          <span className="text-[12px] text-ink-2">{status}</span>
+                        </span>
+                      </span>
+                    </button>
+                    <div className="hidden shrink-0 text-right tb:block">
                       <p className={cn("amount text-[14.5px]", r.type === "income" ? "text-income-text" : "text-ink")}>
                         {signedMoney(r.amount, r.type, currency)}
                       </p>
-                      <p className="text-[12px] text-ink-2">
-                        {ended ? (
-                          t.recurring.ended
-                        ) : !r.is_active ? (
-                          t.recurring.paused
-                        ) : (
-                          <>
-                            {t.recurring.nextRun}: <span className={cn("tnum", r.next_run <= today && "font-semibold text-warn")}>{fmtDate(r.next_run)}</span>
-                          </>
-                        )}
-                      </p>
+                      <p className="text-[12px] text-ink-2">{status}</p>
                     </div>
                     <div className="flex shrink-0">
                       {!ended && (
@@ -117,7 +130,12 @@ export function RecurringManager({ items, categories }: { items: RecurringTransa
                           <Icon name={r.is_active ? "pause" : "play"} size={16} />
                         </IconButton>
                       )}
-                      <IconButton label={`${t.common.edit}: ${r.title}`} size={36} onClick={() => setEditing({ item: r })}>
+                      <IconButton
+                        label={`${t.common.edit}: ${r.title}`}
+                        size={36}
+                        onClick={() => setEditing({ item: r })}
+                        className="hidden! tb:grid!"
+                      >
                         <Icon name="pencil" size={16} />
                       </IconButton>
                       <IconButton

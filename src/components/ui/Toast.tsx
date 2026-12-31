@@ -49,7 +49,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div
         role="status"
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-3 bottom-[92px] z-[120] flex justify-center tb:inset-x-auto tb:right-6 tb:bottom-6"
+        className="pointer-events-none fixed inset-x-3 bottom-[calc(80px+env(safe-area-inset-bottom))] z-[120] flex justify-center tb:inset-x-auto tb:right-6 tb:bottom-6"
       >
         {item && (
           <div

@@ -126,11 +126,17 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: SP
               hint={`${elapsed} ${elapsed === 1 ? "dan" : "dana"}`}
             />
             <StatCard
-              label={t.analytics.savings}
+              label={t.analytics.difference}
               value={money(summary.net, cur)}
-              icon="piggy-bank"
-              tone="brand"
-              hint={summary.savingsRate == null ? undefined : `${pctS(summary.savingsRate)} ${t.dashboard.savingsHint.toLowerCase()}`}
+              icon="scale"
+              tone={summary.net < 0 ? "expense" : "income"}
+              hint={
+                summary.net < 0
+                  ? `${t.dashboard.differenceExplain} · ${t.dashboard.overspent.toLowerCase()}`
+                  : summary.savingsRate == null
+                    ? t.dashboard.differenceExplain
+                    : `${t.dashboard.differenceExplain} · ${pctS(summary.savingsRate)} ${t.dashboard.ofIncome}`
+              }
             />
           </section>
 

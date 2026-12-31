@@ -13,7 +13,7 @@ Svaki korisnik ima svoj račun i vidi **isključivo svoje podatke**. To osigurav
   - vlastite kategorije s ikonom i bojom;
   - brisanje kategorije koja se koristi premješta transakcije u drugu kategoriju i ništa ne briše.
 - **Trenutno stanje**: računa se samo (svi prihodi − svi rashodi), a može se i ručno upisati koliko stvarno imaš na neki dan; od tog dana Filuza dalje dodaje prihode i oduzima rashode.
-- **Ušteđeno ovaj mjesec**: prihodi − rashodi odabranog mjeseca i koliki dio prihoda je ostao.
+- **Razlika ovaj mjesec**: prihodi − rashodi odabranog mjeseca i koliki je to dio prihoda.
 - **Dugovi**: potraživanja (ko tebi duguje) i dugovanja (kome ti duguješ), s rokom, bilješkom i oznakom „vraćeno“. Zbir je i na početnoj.
 - **Budžeti**: ukupni mjesečni i po kategorijama, s upozorenjem na 80% i pri prekoračenju.
 - **Ponavljajuće stavke**: mjesečno (stanarina, pretplate, plaća…). Evidentiraju se automatski bez plaćenog crona i bez duplikata.

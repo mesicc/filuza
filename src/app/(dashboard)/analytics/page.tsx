@@ -186,7 +186,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: SP
             />
           </Card>
 
-          <div className="grid gap-5 xl:grid-cols-[1fr_1fr]">
+          <div className="grid gap-5 lg:grid-cols-[1fr_1fr]">
             <Card>
               <SectionTitle title={t.analytics.byCategory} subtitle={periodLabel} />
               {expCats.length ? <CategoryDonut data={expCats} totalLabel={t.common.expenses} /> : <p className="text-[14px] text-ink-2">{t.dashboard.noExpenses}</p>}

@@ -149,7 +149,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
         />
       </section>
 
-      <div className="grid gap-5 xl:grid-cols-[1.55fr_1fr]">
+      {/* Od 1024px (iPad položeno) grafikon i kategorije stoje jedno pored drugog. */}
+      <div className="grid gap-5 lg:grid-cols-[1.55fr_1fr]">
         <Card>
           <SectionTitle title={t.dashboard.chartTitle} subtitle={t.dashboard.chartSubtitle} />
           <IncomeExpenseChart
